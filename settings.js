@@ -3,7 +3,7 @@
  const CACHE='dizel_settings_v1';let config={version:1,mode:'manual',sheetUrl:'',manual:clone(BUILT),googleConnected:false};
  let pendingNorms=null,lastRead=0,lastAuto=0,request=0,reading=null,syncing=false;
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
- function validate(value){const norm=normalizeNorms(value);if(!norm||norm.rows.length!==BUILT.rows.length)throw Error('Нужны все направления норм');const names=new Set();for(const [name,values] of norm.rows){if(names.has(name)||!BUILT.rows.some(r=>r[0]===name)||values.some(v=>!Number.isFinite(v)||v<=0))throw Error('Некорректные коэффициенты');names.add(name);}return norm;}
+ function validate(value,rules=config.adjustments){const norm=normalizeNorms({...value,...(rules?{adjustments:rules}:{})});if(!norm||norm.rows.length!==BUILT.rows.length)throw Error('Нужны все направления норм');const names=new Set();for(const [name,values] of norm.rows){if(names.has(name)||!BUILT.rows.some(r=>r[0]===name)||values.some(v=>!Number.isFinite(v)||v<=0))throw Error('Некорректные коэффициенты');names.add(name);}return norm;}
  function apply(norm){LATEST_NORMS=clone(norm);renderHist();if(flowStage==='result')calc();
   if(flowStage!=='start'&&!same(N,norm)){pendingNorms=clone(norm);return false;}
   pendingNorms=null;setNorms(clone(norm));if(flowStage==='start'){S.normKey=normArchive(norm);S.rawMeta={};if(S.trains[S.cur])S.trains[S.cur].normKey=S.normKey;}renderHist();try{localStorage.setItem(NC,JSON.stringify(norm));}catch{}return true;
@@ -32,8 +32,8 @@
   if(reading)return reading;if(!force&&Date.now()-lastRead<3000)return;lastRead=Date.now();
   reading=(async()=>{
    let changed=false;
-   try{const r=await fetch('/app-settings.json?_='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Нет настроек');const c=await r.json();c.manual=validate(c.manual);changed=!same(c,config);config=c;try{localStorage.setItem(CACHE,JSON.stringify(c));}catch{}}
-   catch{try{const c=JSON.parse(localStorage.getItem(CACHE)||'null');if(c){c.manual=validate(c.manual);config=c;}}catch{}}
+   try{const r=await fetch('/app-settings.json?_='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Нет настроек');const c=await r.json();c.manual=validate(c.manual,c.adjustments);changed=!same(c,config);config=c;try{localStorage.setItem(CACHE,JSON.stringify(c));}catch{}}
+   catch{try{const c=JSON.parse(localStorage.getItem(CACHE)||'null');if(c){c.manual=validate(c.manual,c.adjustments);config=c;}}catch{}}
    HISTORY_URL=location.protocol==='file:'?'':'/api/history';sendOut();await refresh(force||changed);ownHistory();
   })().finally(()=>{reading=null;});return reading;
  }
