@@ -475,6 +475,7 @@ var FuelAdjustment = (() => {
   return {version,defaults,validate,fullKg,kg};
 })();
 
+var OtherFuel=(()=>{const defaults=names=>Object.fromEntries(names.map(n=>[n,0]));function validate(values,names){if(!values||typeof values!=='object'||Array.isArray(values))throw Error('Проверьте поле «Прочее»');const out={};for(const n of names){const v=values[n]??0;if(typeof v!=='number'||!Number.isFinite(v)||v<0||v>1000000)throw Error('Прочее: укажите неотрицательное количество кг. '+n);out[n]=v;}if(Object.keys(values).some(n=>!names.includes(n)))throw Error('Неизвестное направление');return out;}return {defaults,validate};})();
 var FuelPercent=(()=>{
  const defaults=names=>Object.fromEntries(names.map(name=>[name,0]));
  function validate(rules,names){if(!rules||typeof rules!=='object'||Array.isArray(rules))throw Error('Проверьте проценты');const out={};for(const name of names){const p=rules[name]??0;if(typeof p!=='number'||!Number.isFinite(p)||p<0||p>10000)throw Error('Процент должен быть от 0 до 10000: '+name);out[name]=p;}if(Object.keys(rules).some(n=>!names.includes(n)))throw Error('Неизвестное направление процента');return out;}
@@ -482,7 +483,7 @@ var FuelPercent=(()=>{
  return {defaults,validate,kg};
 })();
 
-const BUILD_VERSION="2026-12-11-percent-accounts-1";
+const BUILD_VERSION="2026-12-11-original-accounts-2";
 const DEFAULT_NORMS={"date": "с 23.10.2026, 18 ч", "rows": [["Гуд-Прох", [72, 61.7, 54.4, 49, 44.9, 41.7, 39, 36.8, 35, 33.1, 31.5, 30.1, 28.9, 27.8, 26.8, 26, 25.4, 24.8, 24.3, 23.9, 23.5]], ["Прох-Гуд", [52, 41.3, 33.7, 28, 24.8, 22.2, 20.2, 18.4, 17, 16.3, 15.8, 15.3, 14.9, 14.6, 14.2, 14, 12.9, 11.9, 11, 10.2, 9.5]], ["Гуд-Арт", [58, 48.2, 41.2, 36, 33.1, 30.8, 28.9, 27.3, 26, 24.7, 23.7, 22.7, 21.9, 21.2, 20.5, 20, 19.6, 19.3, 19, 18.7, 18.5]], ["Арт-Гуд", [58, 48.2, 41.2, 36, 33.1, 30.8, 28.9, 27.3, 26, 24.7, 23.7, 22.7, 21.9, 21.2, 20.5, 20, 19.6, 19.3, 19, 18.7, 18.5]], ["К-Юрт-Арт", [58, 48.2, 41.2, 36, 33.1, 30.8, 28.9, 27.3, 26, 24.7, 23.7, 22.7, 21.9, 21.2, 20.5, 20, 19.6, 19.3, 19, 18.7, 18.5]], ["Арт-К-Юрт", [58, 48.2, 41.2, 36, 33.1, 30.8, 28.9, 27.3, 26, 24.7, 23.7, 22.7, 21.9, 21.2, 20.5, 20, 19.6, 19.3, 19, 18.7, 18.5]], ["Гуд-Гроз", [150, 132, 120, 111, 104, 98.5, 93.9, 90, 84, 79, 74.6, 70.7, 67.3, 64.3, 61.6, 59.2, 57, 55, 53.2, 51.5, 50]], ["Гроз-Гуд", [121.7, 101, 87.6, 76.9, 68.6, 62, 56.6, 52.1, 48.2, 44.9, 42, 39.5, 37.3, 35.3, 33.5, 31.9, 30.5, 29.2, 28, 26.9, 25]], ["Гуд-Мах", [55, 47, 41.2, 37, 34.1, 31.8, 29.9, 28.3, 27, 24.9, 23.1, 21.6, 20.2, 19, 17.9, 17, 15.8, 14.7, 13.7, 12.8, 12]], ["Мах-Гуд", [63, 54.1, 47.7, 43, 39.8, 37.2, 35.2, 33.4, 32, 29.8, 28, 26.3, 24.9, 23.6, 22.5, 21.5, 20.7, 20.1, 19.5, 19, 18.5]], ["Гуд-К-Юрт", [74, 63.7, 56.4, 51, 46.9, 43.7, 41, 38.8, 37, 34.9, 33.1, 31.6, 30.2, 29, 27.9, 27, 25.8, 24.7, 23.7, 22.8, 22]], ["К-Юрт-Гуд", [70, 60.2, 53.2, 48, 44.2, 41.2, 38.7, 36.7, 35, 32.5, 30.4, 28.5, 26.9, 25.4, 24.1, 23, 22.2, 21.6, 21, 20.5, 20]], ["Гуд-Мвод", [69, 59.6, 53, 48, 43.9, 40.7, 38, 35.8, 34, 32.1, 30.5, 29.1, 27.9, 26.8, 25.8, 25, 24.5, 24, 23.7, 23.3, 23]], ["Мвод-Гуд", [54, 43.3, 35.7, 30, 26.8, 24.2, 22.2, 20.4, 19, 18.1, 17.4, 16.8, 16.3, 15.8, 15.3, 15, 13.8, 12.7, 11.7, 10.8, 10]], ["Гуд-Кизляр", [68, 57.7, 50.4, 45, 41.2, 38.2, 35.7, 33.7, 32, 30.3, 28.9, 27.7, 26.6, 25.6, 24.7, 24, 23.5, 23, 22.7, 22.3, 22]], ["Кизляр-Гуд", [80, 70.2, 63.2, 58, 53, 49.1, 45.9, 43.2, 41, 38.6, 36.6, 34.8, 33.2, 31.8, 30.6, 29.5, 28.5, 27.6, 26.8, 26.1, 25.5]], ["Мах-Артез", [58, 48.2, 41.2, 36, 32.8, 30.2, 28.2, 26.4, 25, 23.7, 22.7, 21.7, 20.9, 20.2, 19.5, 19, 18.5, 18, 17.7, 17.3, 17]], ["Артез-Мах", [66, 51.7, 41.6, 34, 31.1, 28.8, 26.9, 25.3, 24, 23.1, 22.4, 21.8, 21.3, 20.8, 20.3, 20, 19.5, 19, 18.7, 18.3, 18]]]};
 
 /* ---------- схема ходов: участки [станция, км-столб]; G — без столбов (ТР-4) ---------- */
@@ -551,12 +552,12 @@ let tt;function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;cl
 
 /* ---------- состояние этого телефона ---------- */
 let initialUser=null;try{initialUser=JSON.parse(localStorage.getItem('dizel_user')||'null')}catch{}
-let LS=initialUser?.dev?'dizel_account_'+initialUser.dev:'dizel_guest';
-try{if(initialUser?.dev&&!initialUser.session&&!localStorage.getItem(LS)){const previous=localStorage.getItem('dizel_v1');if(previous)localStorage.setItem(LS,previous);}}catch{}
+let legacyInitialState=null;let LS=initialUser?.dev?'dizel_account_'+initialUser.dev:'dizel_guest';
+try{if(initialUser?.dev&&!initialUser.session&&!localStorage.getItem(LS)){legacyInitialState=localStorage.getItem('dizel_v1');if(legacyInitialState)localStorage.setItem(LS,legacyInitialState);}}catch{}
 let flowStage="start";
 let S={v:2,hist:[],rho:"",dir:"Гуд-Прох",pdir:{},leg:{},w:"",a:"",updatedAt:0};
 function mergeState(o){if(!o||typeof o!=="object")return;Object.assign(S,o);["norms","km","touched","via","route"].forEach(k=>delete S[k]);S.hist=Array.isArray(S.hist)?S.hist:[];delete S.history;S.pdir=S.pdir||{};S.leg=S.leg||{}}
-try{mergeState(JSON.parse(localStorage.getItem(LS)||"null"))}catch(e){}
+try{mergeState(JSON.parse(localStorage.getItem(LS)||legacyInitialState||"null"))}catch(e){}
 try{localStorage.removeItem(LS+"_photo")}catch(e){}
 
 let haptic=()=>{},hapticTap=()=>{};
@@ -580,7 +581,7 @@ function normalizeNorms(j){
     if(!name||!Array.isArray(v)||v.length!==COLS.length)return null;
     rows.push([name,v.map(x=>{const n=num(x);return Number.isFinite(n)?n:null})]);
   }
-  return {date:String(j.date||""),rows,percentages:FuelPercent.validate(j.percentages||FuelPercent.defaults(rows.map(r=>r[0])),rows.map(r=>r[0]))};
+  return {date:String(j.date||""),rows,otherKg:OtherFuel.validate(j.otherKg||OtherFuel.defaults(rows.map(r=>r[0])),rows.map(r=>r[0]))};
 }
 
 /* ---------- расчёт ---------- */
@@ -991,7 +992,7 @@ function calc0(){
   let shown=liters;
   /* по каждому поезду: направление · коэффициент · литры · кг (у резерва коэффициента нет) */
   const tl=$("rTrains");tl.replaceChildren();
-  const det=list.map(t=>trainDetail(t));
+  const det=allocateOther(list).map(t=>trainDetail(t));
   const tv=det.map(d=>d?d.l:null);
   tl.hidden=!det.some(Boolean);
   if(det.some(Boolean)){
@@ -1013,7 +1014,7 @@ function calc0(){
   $("rKg").textContent=shown!==null&&kgSum!==null?fmt(kgSum,1)+" кг":"";
   $("rL").textContent=shown===null?"—":fmt(shown,1);
   $("rUnit").textContent="л";
-  let addedNote=$('adjustmentResult');if(!addedNote){addedNote=document.createElement('p');addedNote.id='adjustmentResult';addedNote.className='note';$('rTrains').after(addedNote);}addedNote.hidden=!(added>0);addedNote.textContent='По нормам: '+fmt((kgSum||0)-added,1)+' кг · добавка: +'+fmt(added,1)+' кг';
+  let addedNote=$('adjustmentResult');if(!addedNote){addedNote=document.createElement('p');addedNote.id='adjustmentResult';addedNote.className='note';$('rTrains').after(addedNote);}addedNote.hidden=!(added>0);addedNote.textContent='По нормам: '+fmt((kgSum||0)-added,1)+' кг · прочее: +'+fmt(added,1)+' кг';
   const pr=$("rPrev"),comparison=shown!==null?comparisonFor({trains:det,total:shown,rho:S.rho}):null;pr.hidden=!comparison;pr.className='prev norm-compare '+(comparison?.up?'higher':'lower');if(comparison)pr.textContent='По текущим настройкам: '+fmt(comparison.l,1)+' л · '+fmt(comparison.kg,1)+' кг';
   liters=shown;
   const h=$("rHint");h.hidden=!(msg||warn);h.textContent=msg||warn;h.classList.toggle("w",!msg&&!!warn);
@@ -1212,7 +1213,7 @@ function baseHistItem(h,opt){
   const ul=document.createElement("ul");ul.className="hmid";
   h.trains.forEach((x,i)=>{const li=document.createElement("li");
     const sw=document.createElement("i");sw.className="sw";sw.style.background=trainColor(x,i,h.trains);
-    const t=document.createElement("span");t.textContent=`${x.res?"Резерв":x.dir}${x.from?` · ${x.from} — ${x.to}`:""} · ${kmStr(x.km)} км`;
+    const t=document.createElement("span");t.textContent=`${x.res?"Резерв":x.dir}${x.from?` · ${x.from} — ${x.to}`:""} · ${kmStr(x.km)} км${x.otherKg>0?" · прочее +"+fmt(x.otherKg,1)+" кг":""}`;
     const b=document.createElement("b");b.textContent=x.res&&!x.l?"—":fmt(x.l,1)+" л";li.append(sw,t,b);
     if(opt.own){const ed=document.createElement("button");ed.type="button";ed.className="ce";ed.textContent="✎";ed.setAttribute("aria-label","Исправить этот поезд");ed.onclick=()=>ceEdit(h.id,i);li.append(ed);
       if(h.trains.length>1){const dx=document.createElement("button");dx.type="button";dx.className="ce del";dx.textContent="×";dx.setAttribute("aria-label","Убрать этот поезд");dx.onclick=()=>ceDel(h.id,i);li.append(dx)}}
@@ -1244,7 +1245,7 @@ function baseHistItem(h,opt){
     if(x.res){add("Режим","резерв, без вагонов");if(x.l){add("Коэффициент",`${x.coef||RES_COEF} × км ÷ 100`);add("Килограммы",fmt(x.kg,1)+" кг");add("Литры",fmt(x.l,1)+" л")}return}
     add("Вес брутто",fmt(x.w,0,1)+" т");add("Оси",fmt(x.a,0));
     add("Нагрузка на ось",fmt(x.load||x.w/x.a,2)+(x.L10&&Math.abs(x.L10-(x.load||0))>1e-9?" → "+fmt(x.L10,1):"")+" т");
-    add("Коэффициент",fmt(x.coef,2,3)+(x.note?` (${x.note})`:""));if(x.adjustmentKg>0){add("По таблице норм",fmt(x.baseKg,1)+" кг");add("Добавка",(x.adjustment?.version===2?"+"+fmt(x.adjustment.percent,1,2)+"% · ":"")+"+"+fmt(x.adjustmentKg,1)+" кг");}add("Килограммы",fmt(x.kg,1)+" кг");add("Литры",fmt(x.l,1)+" л");
+    add("Коэффициент",fmt(x.coef,2,3)+(x.note?` (${x.note})`:""));if(x.adjustmentKg>0){add("По таблице норм",fmt(x.baseKg,1)+" кг");add(x.adjustment?.version===3?"Прочее":"Ранее учтённая поправка",(x.adjustment?.version===2?"+"+fmt(x.adjustment.percent,1,2)+"% · ":"")+"+"+fmt(x.adjustmentKg,1)+" кг");}add("Килограммы",fmt(x.kg,1)+" кг");add("Литры",fmt(x.l,1)+" л");
   });
   add("Удельный вес",h.rho||"—");if(h.norm)add("Нормы",h.norm);
   if(h.trains.length>1)add("Итого по норме",fmt(h.total,1)+" л");
@@ -1533,7 +1534,9 @@ function normArchive(set=N){
 function trainNorm(t){return S.normArchives?.[t.normKey]||N;}
 function rawRho(t){return num(t.rho||S.rho);}
 function adjustmentReference(dir,v=0){const option=DIRS[dir]?.[v];return option?legStations(option).at(-1).d:0;}
+function allocateOther(list){const seen=new Set();return list.map(t=>{const value=trainNorm(t).otherKg?.[t.dir]||0,eligible=!t.res&&value>0&&!seen.has(t.dir);if(eligible)seen.add(t.dir);return {...t,otherEligible:eligible};});}
 function adjustmentFor(t,set,km,w,v,baseKg){
+ if(set.otherKg){const configuredKg=set.otherKg[t.dir]||0,applied=!t.res&&t.otherEligible!==false&&configuredKg>0;return {version:3,configuredKg,applied,kg:applied?configuredKg:0};}
  if(set.percentages){const p=set.percentages[t.dir]||0;return {version:2,percent:p,kg:t.res?0:FuelPercent.kg(baseKg,p)};}
  const rule=set.adjustments?.[t.dir],referenceKm=adjustmentReference(t.dir,v);return {version:1,rule:clone(rule||{enabled:false,kg1900:0,kg5000:0}),referenceKm,kg:t.res?0:FuelAdjustment.kg(rule,w,km,referenceKm)};
 }
@@ -1541,14 +1544,14 @@ function detailVariant(t){const options=DIRS[t.dir]||[];if(options[t.normVariant
 function calculationDetail(t,set,force=false){
  const g=legOf(t.dir,t.leg),w=num(t.w),a=num(t.a),rho=rawRho(t),km=t.km_m?num(t.km):g?.km;
  if(!g||!(km>0)||!(rho>=0.8&&rho<=0.87))return null;
- const common={chg:!!t.chg,res:!!t.res,dir:t.dir,from:g.st[g.f].n,to:g.st[g.t].n,km,normVariant:g.v,rho:String(t.rho||S.rho),normDate:set.date,normKey:t.normKey||'',group:t.group||'',event:t.event||'',numberChanges:clone(t.numberChanges||[])};
+ const common={chg:!!t.chg,res:!!t.res,dir:t.dir,from:g.st[g.f].n,to:g.st[g.t].n,km,otherEligible:t.otherEligible!==false,normVariant:g.v,rho:String(t.rho||S.rho),normDate:set.date,normKey:t.normKey||'',group:t.group||'',event:t.event||'',numberChanges:clone(t.numberChanges||[])};
  if(t.res){const kg=resKg(km);return {...common,w:0,a:0,load:0,L10:0,coef:RES_COEF,note:'резерв',kg,l:kg/rho};}
  if(!(w>0)||!Number.isInteger(a)||a<4||a>600)return null;
  const values=set.rows.find(row=>row[0]===t.dir)?.[1];if(!values)return null;
  const legacy=!force&&t.legacyDir===t.dir&&num(t.legacyW)===w&&num(t.legacyA)===a&&Number.isFinite(t.legacyCoef);
  const c=legacy?{...coefFor(values,w/a),coef:t.legacyCoef,note:'сохранённый коэффициент'}:coefFor(values,w/a);
  const baseKg=c.coef*w*km/10000,adjustment=adjustmentFor(t,legacy?{}:set,km,w,g.v,baseKg),kg=baseKg+adjustment.kg;
- return {...common,baseKg,adjustmentKg:adjustment.kg,adjustment,normDate:legacy?t.legacyDate||set.date:set.date,w,a,load:w/a,L10:c.L10,coef:c.coef,note:c.note,kg,l:kg/rho};
+ return {...common,baseKg,otherKg:adjustment.version===3?adjustment.kg:0,adjustmentKg:adjustment.kg,adjustment,normDate:legacy?t.legacyDate||set.date:set.date,w,a,load:w/a,L10:c.L10,coef:c.coef,note:c.note,kg,l:kg/rho};
 }
 function trainDetail(t){return calculationDetail(t,trainNorm(t));}
 function trainLiters(t,set){return calculationDetail(t,set,true)?.l??null;}
@@ -1566,7 +1569,7 @@ function rawOf(h){
 function entrySnapshot(h){const {versions,raw,normSets,syncedAt,pendingChanges,...snapshot}=h;return clone(snapshot);}
 function entryContent(h){return JSON.stringify([h.total,h.rho,h.trains,h.facts||[]]);}
 function buildEntry(){
- const list=S.trains.map((t,i)=>i===S.cur?snap():t),details=list.map(trainDetail);if(!details.length||details.some(x=>!x))return null;
+ const list=allocateOther(S.trains.map((t,i)=>i===S.cur?snap():t)),details=list.map(trainDetail);if(!details.length||details.some(x=>!x))return null;
  const normSets={};for(const t of list)if(t.normKey&&S.normArchives?.[t.normKey])normSets[t.normKey]=clone(S.normArchives[t.normKey]);
  return {id:crypto.randomUUID(),trip:S.tripId||'',t:Date.now(),rho:S.rho,norm:[...new Set(details.map(x=>x.normDate))].join(' / '),normSets,total:details.reduce((s,x)=>s+x.l,0),trains:details,raw:clone(list)};
 }
@@ -1611,10 +1614,7 @@ function splitAt(stations){
  const parts=[];for(let i=0;i<points.length-1;i++){const part=partTrain(base,base.dir,g.v,points[i].n,points[i+1].n,i?true:!!base.chg);part.numberChanges=[...(base.numberChanges||[]),...chosen];parts.push(part);}
  if(parts.length){S.trains.splice(S.cur,1,...parts);applyTrain(S.cur);}
 }
-function comparisonFor(h,set=LATEST_NORMS||N){
- let liters=0,kg=0;for(const t of h.trains){const rho=num(t.rho||h.rho);if(!(rho>0))return null;const row=set.rows.find(x=>x[0]===t.dir)?.[1];if(!t.res&&!row)return null;const k=t.res?resKg(t.km):coefFor(row,t.w/t.a).coef*t.w*t.km/10000*(1+(set.percentages?.[t.dir]||0)/100);kg+=k;liters+=k/rho;}
- return Math.abs(liters-h.total)>=.05?{l:liters,kg,up:liters>h.total}:null;
-}
+function comparisonFor(h,set=LATEST_NORMS||N){let liters=0,kg=0;const seen=new Set();for(const t of h.trains){const rho=num(t.rho||h.rho);if(!(rho>0))return null;const row=set.rows.find(x=>x[0]===t.dir)?.[1];if(!t.res&&!row)return null;let k=t.res?resKg(t.km):coefFor(row,t.w/t.a).coef*t.w*t.km/10000;if(!t.res&&!seen.has(t.dir)){const extra=set.otherKg?.[t.dir]||0;k+=extra;if(extra>0)seen.add(t.dir);}kg+=k;liters+=k/rho;}return Math.abs(liters-h.total)>=.05?{l:liters,kg,up:liters>h.total}:null;}
 function comparisonNode(h){const c=comparisonFor(h);if(!c)return null;const el=document.createElement('p');el.className='norm-compare '+(c.up?'higher':'lower');el.textContent='По текущим настройкам: '+fmt(c.l,1)+' л · '+fmt(c.kg,1)+' кг';return el;}
 function historyVersionView(version,label){
  const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=label+' · '+fmt(version.total,1)+' л';details.append(summary);
@@ -1802,7 +1802,7 @@ function renderAuthMode(){
 }
 function renderMe(){$('meLine').hidden=!ME;if(ME)$('meName').textContent=ME.name;}
 function acceptHistory(items){
- const all=new Map(S.hist.map(h=>[h.id,h]));for(const item of items||[]){const old=all.get(item.id);if(old&&(S.out||[]).includes(item.id))continue;if(!old||(item.tu||item.t)>(old.tu||old.t))all.set(item.id,{...item,syncedAt:Date.now()});}
+ const all=new Map(S.hist.map(h=>[h.id,h]));for(const item of items||[]){const old=all.get(item.id);if(old&&(S.out||[]).includes(item.id))continue;if(!old||(item.tu||item.t)>(old.tu||old.t))all.set(item.id,{...item,syncedAt:Date.now()});else if(old&&entryContent(old)===entryContent(item))old.syncedAt=Date.now();}
  S.hist=[...all.values()].sort((a,b)=>b.t-a.t).slice(0,300);persist();renderHist();
 }
 async function register(){
@@ -1869,11 +1869,11 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
  'use strict';
  const CACHE='dizel_settings_v1';let config=null,pendingNorms=null,reading=null,syncing=false,lastRead=0,lastAuto=0;
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
- function validate(value){return normalizeNorms({...value,percentages:config?.percentages||FuelPercent.defaults(BUILT.rows.map(r=>r[0]))});}
+ function validate(value){return normalizeNorms({...value,otherKg:config?.otherKg||OtherFuel.defaults(BUILT.rows.map(r=>r[0]))});}
  function apply(norm){LATEST_NORMS=clone(norm);if(flowStage!=='start'&&!same(N,norm)){pendingNorms=clone(norm);renderHist();if(flowStage==='result')calc();return;}
   pendingNorms=null;setNorms(clone(norm));if(flowStage==='start'){S.normKey=normArchive(norm);S.rawMeta={};if(S.trains[S.cur])S.trains[S.cur].normKey=S.normKey;}try{localStorage.setItem(NC,JSON.stringify(norm));}catch{}renderHist();
  }
- function accept(data){if(!data?.config)return;config=data.config;config.percentages=FuelPercent.validate(config.percentages||FuelPercent.defaults(BUILT.rows.map(r=>r[0])),BUILT.rows.map(r=>r[0]));try{localStorage.setItem(CACHE,JSON.stringify(config));}catch{}if(config.mode==='manual')apply(validate(config.manual));
+ function accept(data){if(!data?.config)return;config=data.config;config.otherKg=OtherFuel.validate(config.otherKg||OtherFuel.defaults(BUILT.rows.map(r=>r[0])),BUILT.rows.map(r=>r[0]));try{localStorage.setItem(CACHE,JSON.stringify(config));}catch{}if(config.mode==='manual')apply(validate(config.manual));
   if(data.requiresLogin){accountExpired();return;}if(data.user&&ME){ME={...ME,...data.user};localStorage.setItem(UK,JSON.stringify(ME));renderMe();}if(data.items&&ME)acceptHistory(data.items);
  }
  async function refresh(force=false){if(!config)return;if(config.mode==='manual'){apply(validate(config.manual));return;}if(!force&&Date.now()-lastAuto<5*60000)return;lastAuto=Date.now();try{const r=await fetch('/api/norms',{cache:'no-store'}),j=await r.json();if(!j.ok)throw Error();const acc={date:'',rows:[]};rowsFromAoa(j.rows,acc);const norm=validate(acc);if(!norm?.rows.length)throw Error();apply(norm);srcNote('');}catch{srcNote('Нет связи с таблицей. Используются сохранённые нормы.');}}
