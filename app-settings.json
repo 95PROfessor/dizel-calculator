@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "mode": "manual",
   "sheetUrl": "",
   "backendUrl": "",
@@ -476,7 +476,7 @@
       ]
     ]
   },
-  "percentages": {
+  "otherKg": {
     "Гуд-Прох": 0,
     "Прох-Гуд": 0,
     "Гуд-Арт": 0,
